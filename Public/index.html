@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora — Powered by NeoChat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --surface: #0d1220;
+    --surface2: #131929;
+    --border: rgba(99,179,237,0.12);
+    --accent: #4DFFC3;
+    --accent2: #7B8BFF;
+    --accent3: #FF6B9D;
+    --text: #E8EDF5;
+    --muted: #6B7898;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(5,8,16,0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.5; transform:scale(0.75); }
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--accent) !important;
+    color: #050810 !important;
+    padding: 0.5rem 1.3rem;
+    border-radius: 6px;
+    font-weight: 700 !important;
+    transition: box-shadow 0.2s, transform 0.2s !important;
+  }
+  .nav-cta:hover {
+    box-shadow: 0 0 20px rgba(77,255,195,0.45) !important;
+    transform: translateY(-1px);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 5rem;
+    position: relative;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width:600px;height:600px;background:radial-gradient(circle,rgba(77,255,195,0.10),transparent 70%);top:0;left:10%;animation:drift1 9s ease-in-out infinite; }
+  .orb2 { width:500px;height:500px;background:radial-gradient(circle,rgba(123,139,255,0.10),transparent 70%);top:20%;right:5%;animation:drift2 11s ease-in-out infinite; }
+  .orb3 { width:350px;height:350px;background:radial-gradient(circle,rgba(255,107,157,0.07),transparent 70%);bottom:10%;left:35%;animation:drift1 13s ease-in-out infinite reverse; }
+  @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,-20px)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,30px)} }
+
+  .hero-badge {
+    position: relative; z-index:1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid rgba(77,255,195,0.25);
+    border-radius: 100px;
+    font-size: 0.78rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    background: rgba(77,255,195,0.05);
+    animation: fadeUp 0.8s ease both;
+  }
+  .badge-dot { width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 1.5s ease-in-out infinite; }
+
+  .hero h1 {
+    position: relative; z-index:1;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-sub {
+    position: relative; z-index:1;
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 540px;
+    line-height: 1.75;
+    margin-bottom: 3rem;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .hero-actions {
+    position: relative; z-index:1;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 0.8s ease 0.3s both;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    padding: 0.9rem 2.2rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: box-shadow 0.25s, transform 0.2s;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-primary:hover { box-shadow: 0 0 30px rgba(77,255,195,0.45); transform: translateY(-2px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    padding: 0.9rem 2.2rem;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-ghost:hover { border-color: rgba(99,179,237,0.35); background: rgba(99,179,237,0.05); }
+
+  /* CHAT PREVIEW */
+  .hero-preview {
+    position: relative; z-index:1;
+    margin-top: 5rem;
+    width: 100%;
+    max-width: 780px;
+    animation: fadeUp 0.8s ease 0.5s both;
+  }
+  .preview-window {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 40px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(77,255,195,0.04);
+  }
+  .preview-bar {
+    background: var(--surface2);
+    padding: 0.8rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot-r{width:10px;height:10px;border-radius:50%;background:#FF6B9D;}
+  .dot-y{width:10px;height:10px;border-radius:50%;background:#FFD166;}
+  .dot-g{width:10px;height:10px;border-radius:50%;background:var(--accent);}
+  .preview-title { margin-left:0.5rem; font-size:0.8rem; color:var(--muted); font-family:'Syne',sans-serif; font-weight:600; }
+  .preview-body { padding: 1.5rem; display:flex; flex-direction:column; gap:1rem; }
+  .chat-msg { display:flex; gap:0.8rem; align-items:flex-start; }
+  .chat-msg.user { flex-direction:row-reverse; }
+  .avatar { width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0; }
+  .avatar-ai { background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--bg); }
+  .avatar-user { background:var(--surface2);border:1px solid var(--border);color:var(--muted); }
+  .bubble { padding:0.75rem 1rem;border-radius:12px;font-size:0.875rem;line-height:1.55;max-width:80%; }
+  .bubble-ai { background:var(--surface2);border:1px solid var(--border);color:var(--text);text-align:left; }
+  .bubble-user { background:rgba(77,255,195,0.1);border:1px solid rgba(77,255,195,0.2);color:var(--accent); }
+  .typing { display:flex;gap:4px;padding:0.75rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:12px;width:fit-content; }
+  .typing span { width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s ease-in-out infinite; }
+  .typing span:nth-child(2){animation-delay:0.2s;}
+  .typing span:nth-child(3){animation-delay:0.4s;}
+  @keyframes blink { 0%,100%{opacity:0.3;transform:translateY(0)} 50%{opacity:1;transform:translateY(-3px)} }
+  .preview-input {
+    display:flex;gap:0.5rem;padding:1rem 1.5rem;
+    border-top:1px solid var(--border);background:var(--surface2);
+  }
+  .preview-input input {
+    flex:1;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+    padding:0.6rem 1rem;color:var(--muted);font-size:0.85rem;font-family:'DM Sans',sans-serif;outline:none;
+  }
+  .preview-input button {
+    background:var(--accent);border:none;border-radius:8px;padding:0.6rem 1rem;
+    cursor:pointer;color:var(--bg);font-weight:700;font-size:0.85rem;
+  }
+
+  /* STATS */
+  .stats {
+    display:flex;justify-content:center;gap:4rem;
+    padding:3rem 4rem;
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+    flex-wrap:wrap;
+  }
+  .stat-item { text-align:center; }
+  .stat-value { font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--accent);letter-spacing:-0.02em; }
+  .stat-label { font-size:0.8rem;color:var(--muted);margin-top:0.2rem;text-transform:uppercase;letter-spacing:0.08em; }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; position:relative; }
+  .section-label { font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:1rem; }
+  .section-title { font-family:'Syne',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-0.02em;line-height:1.15;margin-bottom:1.2rem; }
+  .section-desc { color:var(--muted);max-width:480px;line-height:1.7;margin-bottom:3rem; }
+  .section-center { text-align:center; }
+  .section-center .section-desc { margin:0 auto 3rem; }
+
+  /* FEATURES */
+  .features-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1100px;margin:0 auto; }
+  .feature-card {
+    background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;
+    transition:border-color 0.3s,transform 0.3s,box-shadow 0.3s;position:relative;overflow:hidden;
+  }
+  .feature-card::before { content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity 0.3s; }
+  .feature-card:hover { border-color:rgba(77,255,195,0.3);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,0.3); }
+  .feature-card:hover::before { opacity:1; }
+  .feature-icon { width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.2rem; }
+  .icon-green{background:rgba(77,255,195,0.1);}
+  .icon-blue{background:rgba(123,139,255,0.1);}
+  .icon-pink{background:rgba(255,107,157,0.1);}
+  .feature-card h3 { font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:0.6rem; }
+  .feature-card p { color:var(--muted);font-size:0.875rem;line-height:1.6; }
+
+  /* NEOCHAT SECTION */
+  .neochat-section { background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border); }
+  .neochat-inner { max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center; }
+  .neochat-badge {
+    display:inline-flex;align-items:center;gap:0.5rem;padding:0.35rem 0.9rem;
+    background:rgba(123,139,255,0.1);border:1px solid rgba(123,139,255,0.25);border-radius:100px;
+    font-size:0.75rem;color:var(--accent2);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:1.5rem;
+  }
+  .neochat-features { list-style:none;display:flex;flex-direction:column;gap:0.8rem;margin-top:2rem; }
+  .neochat-features li { display:flex;align-items:center;gap:0.8rem;font-size:0.9rem;color:var(--muted); }
+  .check { width:20px;height:20px;border-radius:50%;background:rgba(77,255,195,0.1);border:1px solid rgba(77,255,195,0.3);display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--accent);flex-shrink:0; }
+
+  .chat-stack {
+    display:flex;flex-direction:column;gap:0.8rem;
+    background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:1.5rem;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  }
+  .chat-header { display:flex;align-items:center;gap:0.8rem;padding-bottom:1rem;border-bottom:1px solid var(--border);margin-bottom:0.5rem; }
+  .neo-logo { width:32px;height:32px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:800;color:white;font-family:'Syne',sans-serif; }
+  .chat-header-text h4 { font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700; }
+  .chat-header-text span { font-size:0.75rem;color:var(--accent); }
+  .neo-open-btn {
+    display:inline-flex;align-items:center;gap:0.5rem;margin-top:1.5rem;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));
+    color:#050810;padding:0.8rem 1.8rem;border-radius:8px;font-weight:700;font-size:0.9rem;
+    text-decoration:none;transition:box-shadow 0.2s,transform 0.2s;
+  }
+  .neo-open-btn:hover { box-shadow:0 0 25px rgba(123,139,255,0.5);transform:translateY(-2px); }
+
+  /* PRICING */
+  .pricing-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:980px;margin:0 auto; }
+  .plan-card { background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:transform 0.2s; }
+  .plan-card.featured { border-color:rgba(77,255,195,0.4);background:linear-gradient(135deg,rgba(77,255,195,0.05),rgba(123,139,255,0.05));position:relative; }
+  .plan-card.featured::before { content:'Populaire';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--bg);font-size:0.7rem;font-weight:700;padding:0.25rem 0.8rem;border-radius:100px;letter-spacing:0.06em; }
+  .plan-name { font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem; }
+  .plan-price { font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;letter-spacing:-0.03em;margin-bottom:0.3rem; }
+  .plan-period { font-size:0.8rem;color:var(--muted);margin-bottom:1.5rem; }
+  .plan-features { list-style:none;display:flex;flex-direction:column;gap:0.6rem;margin-bottom:2rem; }
+  .plan-features li { font-size:0.875rem;color:var(--muted);display:flex;align-items:center;gap:0.6rem; }
+  .plan-features li::before { content:'✓';color:var(--accent);font-weight:700;font-size:0.75rem; }
+
+  /* CTA */
+  .cta-section { text-align:center;padding:8rem 4rem;position:relative; }
+  .cta-glow { position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(77,255,195,0.07),transparent 70%);pointer-events:none; }
+
+  /* FOOTER */
+  footer { border-top:1px solid var(--border);padding:3rem 4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem; }
+  footer p { font-size:0.82rem;color:var(--muted); }
+  .footer-links { display:flex;gap:2rem;list-style:none; }
+  .footer-links a { font-size:0.82rem;color:var(--muted);text-decoration:none;transition:color 0.2s; }
+  .footer-links a:hover { color:var(--text); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .reveal { opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease; }
+  .reveal.visible { opacity:1;transform:translateY(0); }
+
+  @media(max-width:900px){
+    nav{padding:1rem 1.5rem;}
+    .nav-links{display:none;}
+    section{padding:4rem 1.5rem;}
+    .features-grid{grid-template-columns:1fr;}
+    .neochat-inner{grid-template-columns:1fr;gap:2rem;}
+    .pricing-grid{grid-template-columns:1fr;}
+    footer{flex-direction:column;text-align:center;}
+    .stats{gap:2rem;padding:2rem 1.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo"><div class="logo-dot"></div>Nexora</a>
+  <ul class="nav-links">
+    <li><a href="#features">Notre travail</a></li>
+    <li><a href="#neochat">NeoChat</a></li>
+    <li><a href="#pricing">L'équipe</a></li>
+    <li><a href="https://neochat-tex6.onrender.com/" target="_blank" class="nav-cta">Ouvrir NeoChat ↗</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Développeurs de NeoChat · Studio indépendant
+  </div>
+
+  <h1>Nous avons<br>créé <span>NeoChat</span><br>pour le monde</h1>
+
+  <p class="hero-sub">Nexora est l'entreprise derrière NeoChat — un chat moderne, rapide et puissant, conçu et développé par une équipe passionnée.</p>
+
+  <div class="hero-actions">
+    <a href="https://neochat-tex6.onrender.com/" target="_blank" class="btn-primary">🚀 Lancer NeoChat</a>
+    <a href="#neochat" class="btn-ghost">Découvrir →</a>
+  </div>
+
+  <div class="hero-preview">
+    <div class="preview-window">
+      <div class="preview-bar">
+        <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+        <span class="preview-title">NeoChat · Nexora</span>
+      </div>
+      <div class="preview-body">
+        <div class="chat-msg user">
+          <div class="avatar avatar-user">JD</div>
+          <div class="bubble bubble-user">Analyse les ventes du dernier trimestre et propose des actions concrètes.</div>
+        </div>
+        <div class="chat-msg">
+          <div class="avatar avatar-ai">N</div>
+          <div class="bubble bubble-ai">📊 <strong>Analyse Q3 — 3 points clés :</strong><br><br>1. Croissance de +24% sur les PME → segment prioritaire<br>2. Churn élevé sur Enterprise → onboarding à revoir<br>3. Pic de conversion le mardi → optimiser les campagnes email</div>
+        </div>
+        <div class="chat-msg user">
+          <div class="avatar avatar-user">JD</div>
+          <div class="bubble bubble-user">Génère un rapport PDF à envoyer à l'équipe.</div>
+        </div>
+        <div class="chat-msg">
+          <div class="avatar avatar-ai">N</div>
+          <div class="typing"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="preview-input">
+        <input type="text" placeholder="Posez votre question à NeoChat…" readonly>
+        <button>↑</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item reveal"><div class="stat-value">2</div><div class="stat-label">Membres fondateurs</div></div>
+  <div class="stat-item reveal"><div class="stat-value">1</div><div class="stat-label">Produit phare</div></div>
+  <div class="stat-item reveal"><div class="stat-value">100%</div><div class="stat-label">Indépendant</div></div>
+  <div class="stat-item reveal"><div class="stat-value">Open</div><div class="stat-label">Esprit communautaire</div></div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" class="section-center">
+  <p class="section-label">Notre travail</p>
+  <h2 class="section-title">Ce qu'on a construit</h2>
+  <p class="section-desc">NeoChat est notre création principale — un chat pensé avec soin, de A à Z, par l'équipe Nexora.</p>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon icon-green">💬</div>
+      <h3>NeoChat</h3>
+      <p>Notre produit phare. Un chat fluide, rapide et moderne développé entièrement par Nexora. Accessible à tous en ligne.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon icon-blue">⚡</div>
+      <h3>Performance avant tout</h3>
+      <p>NeoChat a été conçu pour être léger et réactif. Chaque ligne de code est écrite avec l'obsession de la rapidité.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon icon-pink">🎨</div>
+      <h3>Design soigné</h3>
+      <p>Une interface propre et intuitive. On croit qu'un bon produit doit être aussi beau que fonctionnel.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon icon-green">🛠</div>
+      <h3>Développement continu</h3>
+      <p>Nexora continue d'améliorer NeoChat régulièrement. Nouvelles fonctionnalités, correctifs, évolutions — on est actifs.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon icon-blue">🌐</div>
+      <h3>Accessible en ligne</h3>
+      <p>NeoChat est hébergé et disponible directement depuis votre navigateur, sans installation requise.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon icon-pink">🤝</div>
+      <h3>Équipe soudée</h3>
+      <p>Deux développeurs, une vision commune. lechatetlabanane et minedream forment le cœur de Nexora.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NEOCHAT SECTION -->
+<section id="neochat" class="neochat-section">
+  <div class="neochat-inner">
+    <div>
+      <div class="neochat-badge">✦ NeoChat by Nexora</div>
+      <h2 class="section-title">Un chat IA<br>sans compromis</h2>
+      <p class="section-desc" style="margin-bottom:0">NeoChat est notre création. On l'a construit de zéro — design, code, hébergement. Disponible en ligne, gratuit, et maintenu activement par Nexora.</p>
+      <ul class="neochat-features">
+        <li><div class="check">✓</div>Conçu et développé par Nexora, de A à Z</li>
+        <li><div class="check">✓</div>Interface rapide et accessible depuis n'importe quel navigateur</li>
+        <li><div class="check">✓</div>Hébergé et maintenu activement par l'équipe</li>
+        <li><div class="check">✓</div>Gratuit et ouvert à tous</li>
+        <li><div class="check">✓</div>Améliorations régulières par lechatetlabanane & minedream</li>
+      </ul>
+      <a href="https://neochat-tex6.onrender.com/" target="_blank" class="neo-open-btn">Ouvrir NeoChat ↗</a>
+    </div>
+    <div>
+      <div class="chat-stack">
+        <div class="chat-header">
+          <div class="neo-logo">N</div>
+          <div class="chat-header-text">
+            <h4>NeoChat</h4>
+            <span>● En ligne</span>
+          </div>
+        </div>
+        <div class="chat-msg">
+          <div class="avatar avatar-ai">N</div>
+          <div class="bubble bubble-ai">Bonjour ! Je suis NeoChat, votre assistant IA Nexora. Comment puis-je vous aider aujourd'hui ?</div>
+        </div>
+        <div class="chat-msg user">
+          <div class="avatar avatar-user">V</div>
+          <div class="bubble bubble-user">Rédige un email de relance commercial pour un prospect silencieux depuis 2 semaines.</div>
+        </div>
+        <div class="chat-msg">
+          <div class="avatar avatar-ai">N</div>
+          <div class="bubble bubble-ai">Bien sûr ! Voici un email chaleureux et professionnel :<br><br><em>Objet : Une petite nouvelle de notre côté…</em><br><br>Bonjour [Prénom], j'espère que vous allez bien. Je voulais reprendre contact pour savoir si vous aviez eu le temps de réfléchir à notre proposition…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ÉQUIPE -->
+<section id="pricing" class="section-center">
+  <p class="section-label">L'équipe</p>
+  <h2 class="section-title">Derrière Nexora</h2>
+  <p class="section-desc">Deux développeurs passionnés qui ont créé NeoChat et continuent de le faire évoluer.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:600px;margin:0 auto;">
+    <div class="feature-card reveal" style="text-align:center;padding:2.5rem 2rem;">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem;box-shadow:0 0 30px rgba(77,255,195,0.2);">🐱</div>
+      <h3 style="font-size:1rem;margin-bottom:0.4rem;">lechatetlabanane</h3>
+      <p style="font-size:0.82rem;">Co-fondateur · Nexora</p>
+      <div style="margin-top:1rem;display:inline-flex;align-items:center;gap:0.3rem;font-size:0.75rem;color:var(--accent);background:rgba(77,255,195,0.08);border:1px solid rgba(77,255,195,0.2);padding:0.25rem 0.7rem;border-radius:100px;">Membre fondateur</div>
+    </div>
+    <div class="feature-card reveal" style="text-align:center;padding:2.5rem 2rem;">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin:0 auto 1rem;box-shadow:0 0 30px rgba(123,139,255,0.2);">⛏</div>
+      <h3 style="font-size:1rem;margin-bottom:0.4rem;">minedream</h3>
+      <p style="font-size:0.82rem;">Co-fondateur · Nexora</p>
+      <div style="margin-top:1rem;display:inline-flex;align-items:center;gap:0.3rem;font-size:0.75rem;color:var(--accent2);background:rgba(123,139,255,0.08);border:1px solid rgba(123,139,255,0.2);padding:0.25rem 0.7rem;border-radius:100px;">Membre fondateur</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <p class="section-label">Essayez NeoChat</p>
+  <h2 class="section-title" style="max-width:600px;margin:0 auto 1.5rem">Créé par Nexora,<br>disponible pour tous</h2>
+  <p style="color:var(--muted);margin-bottom:2.5rem;font-size:1rem">Accédez à NeoChat directement, sans inscription requise.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="https://neochat-tex6.onrender.com/" target="_blank" class="btn-primary" style="font-size:1rem;padding:1rem 2.5rem;">💬 Ouvrir NeoChat</a>
+    <a href="nexora-account.html" class="btn-ghost" style="font-size:1rem;padding:1rem 2.5rem;">Gérer mon compte</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo"><div class="logo-dot"></div>Nexora</div>
+  <p>© 2025 Nexora — lechatetlabanane & minedream. Créateurs de NeoChat.</p>
+  <ul class="footer-links">
+    <li><a href="https://neochat-tex6.onrender.com/" target="_blank">NeoChat</a></li>
+    <li><a href="nexora-account.html">Mon compte</a></li>
+    <li><a href="#">Confidentialité</a></li>
+    <li><a href="mailto:contact@nexora.ai">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
