@@ -6,7 +6,6 @@
 <title>Mon compte · Nexora</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root {
     --bg: #050810;
@@ -280,58 +279,229 @@
 </head>
 <body>
 
-<!-- EARLY SCRIPT: define functions before HTML onclick calls them -->
+<!-- SUPABASE CONFIG — remplacez ces deux valeurs -->
 <script>
-  function handleLogin() {
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-password').value;
-    if (email) {
-      setUser(email, email.split('@')[0]);
-      showApp();
-    } else {
-      showToast('Veuillez entrer votre email', 'error');
-    }
-  }
-  function skipLogin() {
-    setUser('demo@nexora.ai', 'Utilisateur Démo');
-    showApp();
-  }
-  function setUser(email, name) {
-    const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
-    document.getElementById('sidebar-name').textContent = name;
-    document.getElementById('sidebar-email').textContent = email;
-    document.getElementById('sidebar-avatar').textContent = initials;
-    document.getElementById('profile-avatar').textContent = initials;
-    document.getElementById('profile-fullname').textContent = name;
-    document.getElementById('profile-email-display').textContent = email;
-    document.getElementById('profile-email').value = email;
-  }
-  function showApp() {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-  }
-  function handleLogout() {
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('app').style.display = 'none';
-  }
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
-    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
-  }
-  function saveProfile() {
-    const first = document.getElementById('first-name').value;
-    const last = document.getElementById('last-name').value;
-    const email = document.getElementById('profile-email').value;
-    setUser(email, `${first} ${last}`);
-    showToast('Profil enregistré avec succès ✓', 'success');
-  }
+  const SUPABASE_URL  = 'https://VOTRE_PROJET.supabase.co';   // ← votre URL
+  const SUPABASE_ANON = 'VOTRE_CLE_ANON';                     // ← votre clé anon
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  // ── Init ──
+  const _sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+  let _currentSession = null;
+
+  // ── Utilitaires ──
   function showToast(msg, type = 'success') {
     const t = document.getElementById('toast');
     t.textContent = (type === 'success' ? '✓ ' : '✗ ') + msg;
     t.className = 'toast ' + type + ' show';
     setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  function setUser(user) {
+    const email = user.email || '';
+    const username = user.user_metadata?.username || user.user_metadata?.full_name || email.split('@')[0];
+    const initials = username.slice(0, 2).toUpperCase();
+    document.getElementById('sidebar-name').textContent = username;
+    document.getElementById('sidebar-email').textContent = email;
+    document.getElementById('sidebar-avatar').textContent = initials;
+    document.getElementById('profile-avatar').textContent = initials;
+    document.getElementById('profile-fullname').textContent = username;
+    document.getElementById('profile-email-display').textContent = email;
+    document.getElementById('profile-email').value = email;
+    document.getElementById('profile-username').value = username;
+    if (user.email_confirmed_at) {
+      document.getElementById('verified-badge').style.display = 'flex';
+    }
+    // Affiche l'email vérifié dans sécurité
+    const secEmail = document.getElementById('sec-email-info');
+    if (secEmail) secEmail.textContent = email + (user.email_confirmed_at ? ' — vérifié' : ' — non vérifié');
+  }
+
+  function showApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tabId)?.classList.add('active');
+    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (tabId === 'securite') loadSessions();
+  }
+
+  // ── AUTH ──
+  async function handleLogin() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) { showToast('Email et mot de passe requis', 'error'); return; }
+
+    const btn = document.querySelector('#login-screen .btn-primary');
+    btn.textContent = 'Connexion…'; btn.disabled = true;
+
+    const { data, error } = await _sb.auth.signInWithPassword({ email, password });
+    btn.textContent = 'Se connecter'; btn.disabled = false;
+
+    if (error) { showToast(error.message, 'error'); return; }
+    _currentSession = data.session;
+    setUser(data.user);
+    showApp();
+    loadSessions();
+  }
+
+  async function handleLogout() {
+    await _sb.auth.signOut();
+    _currentSession = null;
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+
+  async function saveProfile() {
+    const email    = document.getElementById('profile-email').value.trim();
+    const username = document.getElementById('profile-username').value.trim();
+    const updates  = { data: { username, full_name: username } };
+    if (email !== _currentSession?.user?.email) updates.email = email;
+
+    const { data, error } = await _sb.auth.updateUser(updates);
+    if (error) { showToast(error.message, 'error'); return; }
+    setUser(data.user);
+    showToast('Profil mis à jour ✓', 'success');
+  }
+
+  async function updatePassword() {
+    const np = document.getElementById('new-password').value;
+    const cp = document.getElementById('confirm-password').value;
+    if (!np) { showToast('Entrez un nouveau mot de passe', 'error'); return; }
+    if (np !== cp) { showToast('Les mots de passe ne correspondent pas', 'error'); return; }
+    const { error } = await _sb.auth.updateUser({ password: np });
+    if (error) { showToast(error.message, 'error'); return; }
+    document.getElementById('new-password').value = '';
+    document.getElementById('confirm-password').value = '';
+    showToast('Mot de passe mis à jour ✓', 'success');
+  }
+
+  // ── SESSIONS RÉELLES depuis Supabase ──
+  async function loadSessions() {
+    const loading = document.getElementById('sessions-loading');
+    const table   = document.getElementById('sessions-table');
+    const empty   = document.getElementById('sessions-empty');
+    const tbody   = document.getElementById('sessions-tbody');
+
+    loading.style.display = 'block';
+    table.style.display   = 'none';
+    empty.style.display   = 'none';
+
+    // Récupère toutes les sessions de l'utilisateur connecté
+    // Note: l'API admin n'est pas dispo côté client, on utilise la session courante
+    // + on affiche la session active depuis _currentSession
+    const { data: { session }, error } = await _sb.auth.getSession();
+
+    loading.style.display = 'none';
+
+    if (error || !session) {
+      empty.style.display = 'block';
+      return;
+    }
+
+    // On peut récupérer les sessions via la table auth.sessions si RLS le permet
+    // Sinon on affiche la session courante + on tente de lister via l'API
+    const { data: sessions, error: sessErr } = await _sb.rpc('get_user_sessions').catch(() => ({ data: null }));
+
+    tbody.innerHTML = '';
+
+    if (sessions && sessions.length > 0) {
+      sessions.forEach(s => {
+        const isCurrent = s.id === session.access_token;
+        const created = new Date(s.created_at).toLocaleString('fr-FR');
+        const expires = s.not_after ? new Date(s.not_after).toLocaleString('fr-FR') : '—';
+        const ua = s.user_agent || 'Navigateur inconnu';
+        tbody.innerHTML += `
+          <tr>
+            <td>${parseUA(ua)} ${isCurrent ? '<span style="font-size:0.72rem;padding:0.15rem 0.5rem;background:rgba(77,255,195,0.1);color:var(--accent);border-radius:4px;margin-left:0.3rem">Session actuelle</span>' : ''}</td>
+            <td style="color:var(--muted)">${created}</td>
+            <td style="color:var(--muted)">${expires}</td>
+            <td>${isCurrent ? '—' : `<button class="btn btn-danger btn-sm" onclick="revokeSession('${s.id}')">Révoquer</button>`}</td>
+          </tr>`;
+      });
+      table.style.display = 'table';
+    } else {
+      // Fallback : affiche uniquement la session courante
+      const created = new Date(session.user.last_sign_in_at || Date.now()).toLocaleString('fr-FR');
+      const expires = session.expires_at ? new Date(session.expires_at * 1000).toLocaleString('fr-FR') : '—';
+      tbody.innerHTML = `
+        <tr>
+          <td>${parseUA(navigator.userAgent)} <span style="font-size:0.72rem;padding:0.15rem 0.5rem;background:rgba(77,255,195,0.1);color:var(--accent);border-radius:4px;margin-left:0.3rem">Session actuelle</span></td>
+          <td style="color:var(--muted)">${created}</td>
+          <td style="color:var(--muted)">${expires}</td>
+          <td>—</td>
+        </tr>`;
+      table.style.display = 'table';
+    }
+  }
+
+  function parseUA(ua) {
+    if (!ua) return '🖥 Navigateur inconnu';
+    if (/iPhone|iPad/i.test(ua))  return '📱 Safari · iOS';
+    if (/Android/i.test(ua))      return '📱 Chrome · Android';
+    if (/Firefox/i.test(ua))      return '🖥 Firefox';
+    if (/Edg/i.test(ua))          return '🖥 Edge';
+    if (/Chrome/i.test(ua))       return '🖥 Chrome';
+    if (/Safari/i.test(ua))       return '🖥 Safari';
+    return '🖥 ' + ua.slice(0, 40);
+  }
+
+  async function revokeSession(sessionId) {
+    // Supabase ne permet pas de révoquer une session tierce côté client
+    // On affiche un message explicatif
+    showToast('Pour révoquer une session tierce, utilisez le dashboard Supabase', 'error');
+  }
+
+  async function revokeAllSessions() {
+    const { error } = await _sb.auth.signOut({ scope: 'global' });
+    if (error) { showToast(error.message, 'error'); return; }
+    showToast('Toutes les sessions révoquées. Reconnexion requise.', 'success');
+    setTimeout(handleLogout, 1500);
+  }
+
+  // ── Vérification session au chargement ──
+  window.addEventListener('DOMContentLoaded', async () => {
+    const { data: { session } } = await _sb.auth.getSession();
+    if (session) {
+      _currentSession = session;
+      setUser(session.user);
+      showApp();
+      loadSessions();
+    }
+
+    // Écoute les changements d'auth
+    _sb.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('app').style.display = 'none';
+      }
+    });
+
+    document.getElementById('login-password').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleLogin();
+    });
+
+    // Bar chart analytics
+    const bars = [45,60,38,72,88,65,55,90,78,83,70,92,67,75,85,60,95,88,72,65,80,91,70,85,78,92,88,95,84,100];
+    const container = document.querySelector('.bar-chart');
+    if (container) bars.forEach(h => {
+      const bar = document.createElement('div');
+      bar.style.cssText = `flex:1;height:${h}%;background:linear-gradient(180deg,rgba(77,255,195,0.8),rgba(123,139,255,0.4));border-radius:4px 4px 0 0;transition:opacity 0.2s;cursor:pointer;`;
+      bar.onmouseenter = () => bar.style.opacity = '0.6';
+      bar.onmouseleave = () => bar.style.opacity = '1';
+      container.appendChild(bar);
+    });
+  });
+
+  // ── Fonctions appelées par onclick dans le HTML ──
+  function skipLogin() {
+    showToast('Mode démo désactivé — veuillez vous connecter avec Supabase', 'error');
   }
 </script>
 
@@ -427,47 +597,29 @@
 
       <div class="card">
         <div class="card-header">
-          <div class="card-title">Informations personnelles</div>
-          <div class="card-badge badge-green">Vérifié ✓</div>
+          <div class="card-title">Informations du compte</div>
+          <div class="card-badge badge-green" id="verified-badge" style="display:none">Vérifié ✓</div>
         </div>
         <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem">
-          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--bg);font-family:'Syne',sans-serif;flex-shrink:0" id="profile-avatar">JD</div>
+          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--bg);font-family:'Syne',sans-serif;flex-shrink:0" id="profile-avatar">?</div>
           <div>
-            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem" id="profile-fullname">Jean Dupont</div>
-            <div style="font-size:0.82rem;color:var(--muted)" id="profile-email-display">jean@nexora.ai</div>
-            <button class="btn btn-secondary btn-sm" style="margin-top:0.5rem">Changer la photo</button>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem" id="profile-fullname">—</div>
+            <div style="font-size:0.82rem;color:var(--muted)" id="profile-email-display">—</div>
           </div>
         </div>
         <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label">Prénom</label>
-            <input type="text" class="form-input" id="first-name" value="Jean">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Nom</label>
-            <input type="text" class="form-input" id="last-name" value="Dupont">
-          </div>
           <div class="form-group full">
             <label class="form-label">Email</label>
-            <input type="email" class="form-input" id="profile-email" value="jean@nexora.ai">
-            <span class="form-hint">⚠ Modifier l'email nécessitera une vérification.</span>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Entreprise</label>
-            <input type="text" class="form-input" placeholder="Nexora SAS">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Poste</label>
-            <input type="text" class="form-input" placeholder="CEO, Développeur…">
+            <input type="email" class="form-input" id="profile-email" placeholder="—">
+            <span class="form-hint">⚠ Modifier l'email nécessitera une vérification Supabase.</span>
           </div>
           <div class="form-group full">
-            <label class="form-label">Bio courte</label>
-            <input type="text" class="form-input" placeholder="Une phrase pour vous décrire…">
+            <label class="form-label">Nom d'utilisateur</label>
+            <input type="text" class="form-input" id="profile-username" placeholder="—">
           </div>
         </div>
         <div class="actions">
           <button class="btn btn-primary" onclick="saveProfile()">💾 Enregistrer</button>
-          <button class="btn btn-secondary">Annuler</button>
         </div>
       </div>
 
@@ -512,21 +664,17 @@
       <div class="card">
         <div class="card-header"><div class="card-title">Mot de passe</div></div>
         <div class="form-grid">
-          <div class="form-group full">
-            <label class="form-label">Mot de passe actuel</label>
-            <input type="password" class="form-input" placeholder="••••••••">
-          </div>
           <div class="form-group">
             <label class="form-label">Nouveau mot de passe</label>
-            <input type="password" class="form-input" placeholder="••••••••">
+            <input type="password" class="form-input" id="new-password" placeholder="••••••••">
             <span class="form-hint">Minimum 8 caractères, une majuscule, un chiffre.</span>
           </div>
           <div class="form-group">
             <label class="form-label">Confirmer le mot de passe</label>
-            <input type="password" class="form-input" placeholder="••••••••">
+            <input type="password" class="form-input" id="confirm-password" placeholder="••••••••">
           </div>
         </div>
-        <div class="actions"><button class="btn btn-primary" onclick="showToast('Mot de passe mis à jour ✓', 'success')">Mettre à jour</button></div>
+        <div class="actions"><button class="btn btn-primary" onclick="updatePassword()">Mettre à jour</button></div>
       </div>
 
       <div class="card">
@@ -558,8 +706,8 @@
           <div class="security-left">
             <div class="security-icon" style="background:rgba(77,255,195,0.1)">✅</div>
             <div>
-              <div class="security-label">Email vérifié</div>
-              <div class="security-sub">jean@nexora.ai — vérifié le 12 janv. 2025</div>
+              <div class="security-label">Email du compte</div>
+              <div class="security-sub" id="sec-email-info">—</div>
             </div>
           </div>
           <div class="status-badge"><div class="status-dot dot-green"></div><span style="color:var(--accent);font-size:0.78rem">Actif</span></div>
@@ -567,15 +715,16 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><div class="card-title">Sessions actives</div><button class="btn btn-danger btn-sm" onclick="showToast('Toutes les sessions ont été révoquées', 'success')">Révoquer tout</button></div>
-        <table class="table">
-          <thead><tr><th>Appareil</th><th>Localisation</th><th>Dernière activité</th><th>Action</th></tr></thead>
-          <tbody>
-            <tr><td>🖥 Chrome · macOS <span style="font-size:0.72rem;padding:0.15rem 0.5rem;background:rgba(77,255,195,0.1);color:var(--accent);border-radius:4px;margin-left:0.3rem">Session actuelle</span></td><td style="color:var(--muted)">Paris, France</td><td style="color:var(--muted)">Maintenant</td><td>—</td></tr>
-            <tr><td>📱 Safari · iPhone 15</td><td style="color:var(--muted)">Lyon, France</td><td style="color:var(--muted)">Il y a 2h</td><td><button class="btn btn-danger btn-sm" onclick="showToast('Session révoquée', 'success')">Révoquer</button></td></tr>
-            <tr><td>🖥 Firefox · Windows 11</td><td style="color:var(--muted)">Bordeaux, France</td><td style="color:var(--muted)">Hier 18:34</td><td><button class="btn btn-danger btn-sm" onclick="showToast('Session révoquée', 'success')">Révoquer</button></td></tr>
-          </tbody>
+        <div class="card-header">
+          <div class="card-title">Sessions actives</div>
+          <button class="btn btn-danger btn-sm" onclick="revokeAllSessions()">Révoquer tout</button>
+        </div>
+        <div id="sessions-loading" style="color:var(--muted);font-size:0.875rem;padding:1rem 0;">Chargement des sessions…</div>
+        <table class="table" id="sessions-table" style="display:none">
+          <thead><tr><th>Appareil</th><th>Créée le</th><th>Expire le</th><th>Action</th></tr></thead>
+          <tbody id="sessions-tbody"></tbody>
         </table>
+        <div id="sessions-empty" style="display:none;color:var(--muted);font-size:0.875rem;padding:1rem 0;">Aucune session active trouvée.</div>
       </div>
     </div>
 
