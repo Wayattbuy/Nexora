@@ -347,6 +347,7 @@
     if (error) { showToast(error.message, 'error'); return; }
     _currentSession = data.session;
     setUser(data.user);
+    await registerSession(data.session);
     showApp();
     loadSessions();
   }
@@ -380,6 +381,37 @@
     document.getElementById('new-password').value = '';
     document.getElementById('confirm-password').value = '';
     showToast('Mot de passe mis à jour ✓', 'success');
+  }
+
+  // ── Enregistre la session si elle n'existe pas déjà ──
+  async function registerSession(session) {
+    if (!session) return;
+
+    const userId    = session.user.id;
+    const userAgent = navigator.userAgent;
+    const expiresAt = session.expires_at
+      ? new Date(session.expires_at * 1000).toISOString()
+      : null;
+
+    // Vérifie si une session avec ce user_agent + user_id existe déjà (non révoquée)
+    const { data: existing } = await _sb
+      .from('sessions')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('user_agent', userAgent)
+      .eq('revoked', false)
+      .maybeSingle();
+
+    if (existing) return; // déjà enregistrée, on ne fait rien
+
+    // Insère la nouvelle session
+    const { error } = await _sb.from('sessions').insert({
+      user_id:    userId,
+      user_agent: userAgent,
+      not_after:  expiresAt,
+    });
+
+    if (error) console.warn('Session insert error:', error.message);
   }
 
   // ── SESSIONS RÉELLES depuis Supabase ──
@@ -471,6 +503,7 @@
     if (session) {
       _currentSession = session;
       setUser(session.user);
+      await registerSession(session);
       showApp();
       loadSessions();
     }
